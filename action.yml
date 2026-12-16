@@ -1,0 +1,16 @@
+name: setup-openwiz
+description: Install the verified OpenWiz CLI and optionally run one command
+inputs:
+  run:
+    description: One OpenWiz invocation, including the openwiz command name
+    required: false
+    default: ''
+runs:
+  using: composite
+  steps:
+    - name: Install OpenWiz
+      shell: bash
+      env:
+        OPENWIZ_RUN: ${{ inputs.run }}
+        GITHUB_TOKEN: ${{ github.token }}
+      run: bash "$GITHUB_ACTION_PATH/scripts/install.sh"
