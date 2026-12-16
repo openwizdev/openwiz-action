@@ -1,0 +1,33 @@
+name: Test setup-openwiz
+on:
+  pull_request:
+  push:
+    branches: [main]
+permissions:
+  contents: read
+jobs:
+  install:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - runner: ubuntu-24.04
+            target: x86_64-unknown-linux-gnu
+          - runner: ubuntu-24.04-arm
+            target: aarch64-unknown-linux-gnu
+          - runner: macos-15
+            target: aarch64-apple-darwin
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - name: "catches: wrong native release or failed run input"
+        uses: ./
+        with:
+          run: 'openwiz "--help"'
+      - name: "catches: missing PATH entry, checksum or cache verification"
+        env:
+          EXPECTED_TARGET: ${{ matrix.target }}
+        run: python3 -I tests/test_install.py -v
